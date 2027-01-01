@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Miecze i Sandały II: Panowanie Imperatora — Arena Gladiatorów</title>
+  <meta name="description" content="Turowa gra gladiatorska inspirowana Swords and Sandals II. Stwórz gladiatora, kupuj zbroje, broń i zaklęcia oraz pokonaj czempionów Koloseum w przeglądarce i poziomo na telefonie.">
+  <meta name="theme-color" content="#23170f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <!-- Subtelny baner pomocniczy dla pionowego ekranu telefonu (można zamknąć lub włączyć pełny ekran poziomy) -->
+  <aside id="portrait-helper" class="portrait-helper" aria-label="Wskazówka orientacji ekranu">
+    <div class="portrait-helper-card">
+      <span class="portrait-icon" aria-hidden="true">📱↻</span>
+      <div class="portrait-copy">
+        <strong>Obróć telefon poziomo</strong>
+        <p>Arena i przyciski walki zostały zaprojektowane pod szeroki widok horyzontalny.</p>
+      </div>
+      <div class="portrait-actions">
+        <button type="button" id="btn-portrait-fullscreen" class="btn btn-gold">Pełny ekran ↻</button>
+        <button type="button" id="btn-dismiss-portrait" class="btn btn-stone">Graj tutaj</button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="app-shell">
+    <!-- Górny pasek stanu Imperium -->
+    <header class="topbar" id="topbar">
+      <div class="brand-group">
+        <h1 class="game-title">Miecze i Sandały II</h1>
+        <span class="subtitle-tag" id="header-location">Kuźnia Bohaterów</span>
+      </div>
+
+      <div class="hero-summary" id="hero-summary" hidden>
+        <span class="badge-pill" id="hud-name">Gladiator</span>
+        <span class="badge-pill" id="hud-level">Poz. 1</span>
+        <span class="badge-pill gold-text" id="hud-gold">🪙 250 zł</span>
+        <button type="button" id="btn-open-sheet" class="btn btn-stone btn-compact">Karta i Ekwipunek</button>
+      </div>
+
+      <div class="utility-controls">
+        <button type="button" id="btn-sound-toggle" class="btn btn-stone btn-icon" aria-label="Wycisz lub włącz dźwięki">
+          <span id="sound-icon" aria-hidden="true">🔊</span>
+        </button>
+        <button type="button" id="btn-fullscreen" class="btn btn-stone btn-compact" aria-label="Przełącz pełny ekran w trybie poziomym">
+          ⛶ Poziomo
+        </button>
+      </div>
+    </header>
+
+    <main class="viewport-stage">
+      <!-- EKRAN 1: KREATOR GLADIATORA -->
+      <section id="screen-creator" class="screen active" aria-labelledby="creator-heading">
+        <div class="creator-grid">
+          <div class="creator-preview-panel stone-panel">
+            <div class="panel-header">
+              <h2 id="creator-heading">Stwórz Gladiatora</h2>
+              <button type="button" id="btn-random-hero" class="btn btn-stone btn-compact">🎲 Losuj</button>
+            </div>
+
+            <div class="preview-canvas-wrap">
+              <canvas id="creator-canvas" aria-label="Podgląd sylwetki gladiatora"></canvas>
+            </div>
+
+            <div class="name-row">
+              <label for="input-hero-name" class="sr-only">Imię gladiatora</label>
+              <input type="text" id="input-hero-name" maxlength="18" value="Maksymus" placeholder="Imię gladiatora...">
+            </div>
+
+            <div class="appearance-controls">
+              <div class="cycle-control">
+                <span>Skóra</span>
+                <div class="stepper">
+                  <button type="button" id="skin-prev" aria-label="Poprzedni odcień skóry">◀</button>
+                  <strong id="skin-label">Piaskowa</strong>
+                  <button type="button" id="skin-next" aria-label="Następny odcień skóry">▶</button>
+                </div>
+              </div>
+              <div class="cycle-control">
+                <span>Włosy</span>
+                <div class="stepper">
+                  <button type="button" id="hair-prev" aria-label="Poprzednia fryzura">◀</button>
+                  <strong id="hair-label">Irokez</strong>
+                  <button type="button" id="hair-next" aria-label="Następna fryzura">▶</button>
+                </div>
+              </div>
+              <div class="cycle-control">
+                <span>Zarost</span>
+                <div class="stepper">
+                  <button type="button" id="beard-prev" aria-label="Poprzedni zarost">◀</button>
+                  <strong id="beard-label">Pełna broda</strong>
+                  <button type="button" id="beard-next" aria-label="Następny zarost">▶</button>
+                </div>
+              </div>
+              <div class="cycle-control">
+                <span>Kolor</span>
+                <div class="stepper">
+                  <button type="button" id="hcol-prev" aria-label="Poprzedni kolor włosów">◀</button>
+                  <strong id="hcol-label">Kruczoczarny</strong>
+                  <button type="button" id="hcol-next" aria-label="Następny kolor włosów">▶</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="creator-stats-panel stone-panel">
+            <div class="panel-header">
+              <h2>Atrybuty Bojowe</h2>
+              <span class="points-counter">Punkty: <strong id="creator-points">9</strong></span>
+            </div>
+
+            <div id="creator-stats-list" class="stats-grid"></div>
+
+            <div class="creator-footer">
+              <p id="stat-hint-text" class="hint-line">Rozdziel punkty cech — Siła zwiększa obrażenia i muskulaturę, Atak celność, a Wytrzymałość energię.</p>
+              <button type="button" id="btn-start-career" class="btn btn-gold btn-cta">Wkrocz na Arenę Imperium ⚔️</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- EKRAN 2: MIASTO DOOMTREK (HUB POZIOMY) -->
+      <section id="screen-town" class="screen" aria-label="Miasto Doomtrek" hidden>
+        <div class="town-layout">
+          <!-- Lewa kolumna: nawigacja dzielnic + podgląd bohatera -->
+          <nav class="town-sidebar stone-panel" aria-label="Dzielnice miasta">
+            <div class="mini-preview-box">
+              <canvas id="town-preview-canvas" aria-label="Twój gladiator"></canvas>
+              <div class="xp-bar-wrap" title="Postęp do kolejnego poziomu">
+                <div class="xp-bar-fill" id="town-xp-fill"></div>
+                <span id="town-xp-text">PD: 0 / 100</span>
+              </div>
+            </div>
+
+            <div class="district-nav">
+              <button type="button" class="nav-tab active" data-tab="arena" id="tab-btn-arena">🏟️ Koloseum</button>
+              <button type="button" class="nav-tab" data-tab="weapons" id="tab-btn-weapons">⚔️ Zbrojownia</button>
+              <button type="button" class="nav-tab" data-tab="armor" id="tab-btn-armor">🛡️ Płatnerz</button>
+              <button type="button" class="nav-tab" data-tab="magic" id="tab-btn-magic">🔮 Mag i Alchemik</button>
+              <button type="button" class="nav-tab" data-tab="stats" id="tab-btn-stats">
+                💪 Cechy <span id="unspent-badge" class="alert-dot" hidden>0</span>
+              </button>
+            </div>
+          </nav>
+
+          <!-- Prawa przestrzeń robocza dzielnicy -->
+          <div class="town-workspace stone-panel" id="town-workspace">
+            <!-- Wypełniane dynamicznie przez game.js -->
+          </div>
+        </div>
+      </section>
+
+      <!-- EKRAN 3: WALKA NA ARENIE KOLOSEUM -->
+      <section id="screen-arena" class="screen" aria-label="Arena Koloseum" hidden>
+        <div class="arena-stage">
+          <!-- Paski zdrowia, pancerza, energii i many gladiatorów -->
+          <div class="combat-hud">
+            <div class="fighter-card player-card">
+              <div class="fighter-title-row">
+                <strong id="p-combat-name">Maksymus</strong>
+                <span id="p-combat-ammo" class="ammo-tag"></span>
+              </div>
+              <div class="vitals-stack">
+                <div class="vital-meter hp"><div id="p-bar-hp" class="fill"></div><span id="p-txt-hp">100/100 HP</span></div>
+                <div class="vital-meter arm"><div id="p-bar-arm" class="fill"></div><span id="p-txt-arm">8 Pancerz</span></div>
+                <div class="vital-row-split">
+                  <div class="vital-meter sta"><div id="p-bar-sta" class="fill"></div><span id="p-txt-sta">60 EN</span></div>
+                  <div class="vital-meter mp"><div id="p-bar-mp" class="fill"></div><span id="p-txt-mp">20 MP</span></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="arena-center-status">
+              <div class="turn-banner" id="turn-banner">Twoja Tura</div>
+              <div class="distance-readout" id="distance-readout">Dystans: 6.0 m</div>
+              <div class="crowd-meter" title="Entuzjazm tłumu zwiększa nagrodę w złocie">
+                <span>Tłum: <strong id="crowd-pct">40%</strong></span>
+              </div>
+            </div>
+
+            <div class="fighter-card enemy-card">
+              <div class="fighter-title-row">
+                <span id="e-combat-ammo" class="ammo-tag"></span>
+                <strong id="e-combat-name">Przeciwnik</strong>
+              </div>
+              <div class="vitals-stack">
+                <div class="vital-meter hp"><div id="e-bar-hp" class="fill"></div><span id="e-txt-hp">100/100 HP</span></div>
+                <div class="vital-meter arm"><div id="e-bar-arm" class="fill"></div><span id="e-txt-arm">8 Pancerz</span></div>
+                <div class="vital-row-split">
+                  <div class="vital-meter sta"><div id="e-bar-sta" class="fill"></div><span id="e-txt-sta">60 EN</span></div>
+                  <div class="vital-meter mp"><div id="e-bar-mp" class="fill"></div><span id="e-txt-mp">20 MP</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Płótno areny 2D -->
+          <div class="arena-canvas-container">
+            <canvas id="arena-canvas" aria-label="Walka gladiatorów na arenie"></canvas>
+            <div id="combat-log-strip" class="combat-log-strip" aria-live="polite">Gladiatorzy wychodzą na piasek Koloseum!</div>
+            <!-- Podręczny pasek zaklęć lub mikstur nad talią akcji -->
+            <div id="subaction-tray" class="subaction-tray" hidden></div>
+          </div>
+
+          <!-- Dolny horyzontalny panel akcji pod kciuki na telefonie i mysz/klawiaturę -->
+          <div class="combat-controls" id="combat-controls" role="toolbar" aria-label="Akcje bojowe gladiatora">
+            <div class="action-cluster move-cluster">
+              <button type="button" id="act-step-back" class="act-btn move" title="Cofnij się (A)">
+                <span class="act-title">◀ Cofnij</span>
+                <span class="act-sub">6 EN</span>
+              </button>
+              <button type="button" id="act-step-fwd" class="act-btn move" title="Krok naprzód (D)">
+                <span class="act-title">Krok ▶</span>
+                <span class="act-sub">6 EN</span>
+              </button>
+              <button type="button" id="act-charge" class="act-btn move" title="Skok / Szarża do przodu (W)">
+                <span class="act-title">Szarża ▶▶</span>
+                <span class="act-sub">14 EN</span>
+              </button>
+            </div>
+
+            <div class="action-cluster melee-cluster">
+              <button type="button" id="act-quick" class="act-btn attack-quick" title="Szybki atak o wysokiej celności (1)">
+                <span class="act-title">⚡ Szybki</span>
+                <span class="act-sub" id="pct-quick">--%</span>
+              </button>
+              <button type="button" id="act-normal" class="act-btn attack-normal" title="Zwykły atak (2)">
+                <span class="act-title">⚔️ Zwykły</span>
+                <span class="act-sub" id="pct-normal">--%</span>
+              </button>
+              <button type="button" id="act-power" class="act-btn attack-power" title="Potężny cios przełamujący (3)">
+                <span class="act-title">💥 Silny</span>
+                <span class="act-sub" id="pct-power">--%</span>
+              </button>
+            </div>
+
+            <div class="action-cluster special-cluster">
+              <button type="button" id="act-ranged" class="act-btn special" title="Atak dystansowy (R)">
+                <span class="act-title">🏹 Strzał</span>
+                <span class="act-sub" id="pct-ranged">Brak</span>
+              </button>
+              <button type="button" id="act-taunt" class="act-btn special" title="Krzyk bojowy / Prowokacja (T)">
+                <span class="act-title">📣 Krzyk</span>
+                <span class="act-sub" id="pct-taunt">10 EN</span>
+              </button>
+              <button type="button" id="act-magic" class="act-btn magic" title="Księga zaklęć (M)">
+                <span class="act-title">🔥 Magia</span>
+                <span class="act-sub" id="cnt-magic">Zaklęcia</span>
+              </button>
+              <button type="button" id="act-potions" class="act-btn potion" title="Mikstury (P)">
+                <span class="act-title">🧪 Eliksiry</span>
+                <span class="act-sub" id="cnt-potions">0 szt.</span>
+              </button>
+              <button type="button" id="act-rest" class="act-btn rest" title="Odpoczynek i garda (Spacja)">
+                <span class="act-title">🛡️ Garda</span>
+                <span class="act-sub">+Energia</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Natywny modal karty gladiatora i ekwipunku -->
+  <dialog id="sheet-dialog" closedby="any" aria-labelledby="sheet-dialog-title">
+    <div class="dialog-card">
+      <div class="dialog-header">
+        <h1 id="sheet-dialog-title">Karta Gladiatora i Rynsztunek</h1>
+        <form method="dialog">
+          <button value="close" class="btn btn-stone btn-compact" autofocus>Zamknij</button>
+        </form>
+      </div>
+      <div id="sheet-dialog-body" class="dialog-body"></div>
+    </div>
+  </dialog>
+
+  <!-- Natywny modal wyniku walki / awansu turniejowego -->
+  <dialog id="result-dialog" aria-labelledby="result-dialog-title">
+    <div class="dialog-card result-card">
+      <h1 id="result-dialog-title">Zwycięstwo na Arenie!</h1>
+      <div id="result-dialog-body" class="dialog-body"></div>
+      <form method="dialog" class="dialog-actions">
+        <button value="continue" id="btn-result-continue" class="btn btn-gold btn-cta" autofocus>Kontynuuj</button>
+      </form>
+    </div>
+  </dialog>
+
+  <script src="./data.js"></script>
+  <script src="./audio.js"></script>
+  <script src="./renderer.js"></script>
+  <script src="./game.js"></script>
+</body>
+</html>
