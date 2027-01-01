@@ -1,0 +1,12 @@
+{
+  "name": "miecze-i-sandaly-2",
+  "version": "1.0.0",
+  "description": "Turowa gra gladiatorska inspirowana Swords and Sandals II, zoptymalizowana pod przeglądarki i tryb poziomy na telefonach.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
